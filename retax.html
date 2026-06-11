@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ReTax — AI-Powered Tax Returns</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #030B1A; color: #fff; }
+
+  /* NAV */
+  .nav { display: flex; align-items: center; justify-content: space-between; padding: 14px 40px; background: #030B1A; border-bottom: 1px solid rgba(0,229,176,0.15); position: sticky; top: 0; z-index: 100; }
+  .nav-logo { font-size: 22px; font-weight: 600; color: #00E5B0; letter-spacing: 1px; display: flex; align-items: center; gap: 8px; text-decoration: none; }
+  .nav-logo span { color: #fff; }
+  .nav-links { display: flex; gap: 28px; }
+  .nav-links a { color: rgba(255,255,255,0.65); font-size: 14px; text-decoration: none; transition: color 0.2s; }
+  .nav-links a:hover { color: #00E5B0; }
+  .nav-cta { background: #00E5B0; color: #030B1A; border: none; border-radius: 7px; padding: 9px 20px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  @media(max-width:640px){ .nav-links{display:none;} .nav{padding:14px 20px;} }
+
+  /* TICKER */
+  .ticker { background: #00E5B0; padding: 9px 0; overflow: hidden; white-space: nowrap; }
+  .ticker-inner { display: inline-block; animation: ticker 20s linear infinite; }
+  .ticker span { font-size: 12px; color: #030B1A; font-weight: 600; padding: 0 32px; letter-spacing: 0.5px; }
+  @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* HERO */
+  .hero { background: linear-gradient(160deg, #030B1A 0%, #071628 60%, #0A1F38 100%); padding: 90px 40px 100px; text-align: center; position: relative; overflow: hidden; }
+  .hero-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(0,229,176,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(0,229,176,0.05) 1px, transparent 1px); background-size: 40px 40px; pointer-events: none; }
+  .hero-content { position: relative; z-index: 1; }
+  .hero-badge { display: inline-block; background: rgba(0,229,176,0.1); border: 1px solid rgba(0,229,176,0.3); color: #00E5B0; font-size: 11px; padding: 5px 16px; border-radius: 20px; margin-bottom: 28px; letter-spacing: 2px; text-transform: uppercase; }
+  .hero h1 { font-size: 54px; font-weight: 700; color: #fff; line-height: 1.15; margin-bottom: 22px; }
+  .hero h1 em { color: #00E5B0; font-style: normal; }
+  .hero p { font-size: 17px; color: rgba(255,255,255,0.5); max-width: 540px; margin: 0 auto 40px; line-height: 1.7; }
+  .hero-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn-primary { background: #00E5B0; color: #030B1A; border: none; border-radius: 8px; padding: 14px 30px; font-size: 15px; font-weight: 600; cursor: pointer; }
+  .btn-outline { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.25); border-radius: 8px; padding: 14px 30px; font-size: 15px; cursor: pointer; }
+  .hero-stats { display: flex; justify-content: center; gap: 56px; margin-top: 70px; flex-wrap: wrap; }
+  .stat-num { font-size: 30px; font-weight: 700; color: #00E5B0; }
+  .stat-label { font-size: 11px; color: rgba(255,255,255,0.4); margin-top: 4px; text-transform: uppercase; letter-spacing: 1.5px; }
+  @media(max-width:640px){ .hero h1{font-size:34px;} .hero{padding:60px 24px 70px;} }
+
+  /* SECTIONS */
+  .section { padding: 80px 40px; }
+  .section-dark { background: #050F20; }
+  .section-mid { background: #071628; }
+  .section-label { font-size: 11px; color: #00E5B0; text-transform: uppercase; letter-spacing: 2.5px; margin-bottom: 10px; }
+  .section-title { font-size: 34px; font-weight: 700; color: #fff; margin-bottom: 14px; }
+  .section-sub { font-size: 15px; color: rgba(255,255,255,0.45); max-width: 520px; line-height: 1.7; }
+  .section-head { text-align: center; margin-bottom: 56px; }
+  .section-head .section-sub { margin: 0 auto; }
+  @media(max-width:640px){ .section{padding:60px 24px;} .section-title{font-size:26px;} }
+
+  /* FEATURES */
+  .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; max-width: 1000px; margin: 0 auto; }
+  .feat-card { background: rgba(0,229,176,0.03); border: 1px solid rgba(0,229,176,0.12); border-radius: 12px; padding: 26px 22px; }
+  .feat-icon { font-size: 24px; color: #00E5B0; margin-bottom: 14px; }
+  .feat-title { font-size: 15px; font-weight: 600; color: #fff; margin-bottom: 8px; }
+  .feat-desc { font-size: 13px; color: rgba(255,255,255,0.42); line-height: 1.65; }
+
+  /* STEPS */
+  .steps { display: flex; gap: 0; flex-wrap: wrap; justify-content: center; max-width: 900px; margin: 0 auto; }
+  .step { flex: 1 1 180px; max-width: 220px; text-align: center; padding: 0 20px; position: relative; }
+  .step:not(:last-child)::after { content: '→'; position: absolute; right: -8px; top: 18px; color: rgba(0,229,176,0.3); font-size: 22px; }
+  .step-num { width: 52px; height: 52px; border-radius: 50%; background: rgba(0,229,176,0.1); border: 1px solid rgba(0,229,176,0.3); display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; font-size: 18px; font-weight: 600; color: #00E5B0; }
+  .step-title { font-size: 15px; font-weight: 600; color: #fff; margin-bottom: 8px; }
+  .step-desc { font-size: 13px; color: rgba(255,255,255,0.38); line-height: 1.55; }
+  @media(max-width:640px){ .step:not(:last-child)::after{display:none;} }
+
+  /* TEAM */
+  .team-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 18px; max-width: 1000px; margin: 0 auto; }
+  .team-card { background: #071628; border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; padding: 28px 18px; text-align: center; }
+  .avatar { width: 68px; height: 68px; border-radius: 50%; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 600; }
+  .av-teal { background: rgba(0,229,176,0.12); color: #00E5B0; border: 1px solid rgba(0,229,176,0.3); }
+  .av-blue { background: rgba(55,138,221,0.12); color: #378ADD; border: 1px solid rgba(55,138,221,0.3); }
+  .av-pink { background: rgba(212,83,126,0.12); color: #D4537E; border: 1px solid rgba(212,83,126,0.3); }
+  .av-amber { background: rgba(239,159,39,0.12); color: #EF9F27; border: 1px solid rgba(239,159,39,0.3); }
+  .av-purple { background: rgba(127,119,221,0.12); color: #7F77DD; border: 1px solid rgba(127,119,221,0.3); }
+  .av-coral { background: rgba(216,90,48,0.12); color: #D85A30; border: 1px solid rgba(216,90,48,0.3); }
+  .team-name { font-size: 14px; font-weight: 600; color: #fff; margin-bottom: 5px; }
+  .team-role { font-size: 12px; color: rgba(255,255,255,0.38); line-height: 1.4; }
+
+  /* REVIEWS */
+  .reviews-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; max-width: 1000px; margin: 0 auto; }
+  .review-card { background: #071628; border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; padding: 24px 22px; }
+  .stars { color: #EF9F27; font-size: 15px; margin-bottom: 14px; }
+  .review-text { font-size: 13px; color: rgba(255,255,255,0.55); line-height: 1.7; margin-bottom: 18px; }
+  .reviewer { display: flex; align-items: center; gap: 12px; }
+  .rev-av { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; flex-shrink: 0; }
+  .rev-name { font-size: 13px; font-weight: 600; color: #fff; }
+  .rev-loc { font-size: 11px; color: rgba(255,255,255,0.32); }
+
+  /* PRICING */
+  .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; max-width: 740px; margin: 0 auto; }
+  .price-card { background: #071628; border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 32px 24px; position: relative; }
+  .price-card.featured { border-color: rgba(0,229,176,0.4); }
+  .price-badge { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: #00E5B0; color: #030B1A; font-size: 10px; font-weight: 700; padding: 4px 14px; border-radius: 20px; white-space: nowrap; letter-spacing: 0.5px; }
+  .price-name { font-size: 14px; color: rgba(255,255,255,0.45); margin-bottom: 10px; }
+  .price-amt { font-size: 40px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+  .price-period { font-size: 12px; color: rgba(255,255,255,0.3); margin-bottom: 24px; }
+  .price-feat { font-size: 13px; color: rgba(255,255,255,0.5); padding: 8px 0; border-top: 1px solid rgba(255,255,255,0.06); display: flex; align-items: center; gap: 9px; }
+  .price-feat i { color: #00E5B0; font-size: 15px; }
+  .price-btn { width: 100%; margin-top: 22px; padding: 12px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .price-btn-outline { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.2); }
+  .price-btn-solid { background: #00E5B0; color: #030B1A; border: none; }
+
+  /* CONTACT */
+  .contact-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; max-width: 900px; margin: 0 auto; }
+  @media(max-width:640px){ .contact-wrap{grid-template-columns:1fr;} }
+  .contact-info h3 { font-size: 24px; font-weight: 700; color: #fff; margin-bottom: 14px; }
+  .contact-info p { font-size: 14px; color: rgba(255,255,255,0.42); line-height: 1.75; margin-bottom: 30px; }
+  .contact-detail { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .contact-detail i { color: #00E5B0; font-size: 18px; flex-shrink: 0; }
+  .contact-detail span { font-size: 13px; color: rgba(255,255,255,0.5); }
+  .contact-form { background: rgba(0,229,176,0.03); border: 1px solid rgba(0,229,176,0.12); border-radius: 14px; padding: 32px 26px; }
+  .form-group { margin-bottom: 18px; }
+  .form-label { font-size: 11px; color: rgba(255,255,255,0.4); margin-bottom: 7px; display: block; letter-spacing: 0.8px; text-transform: uppercase; }
+  .form-input { width: 100%; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: 7px; padding: 11px 14px; font-size: 14px; color: #fff; outline: none; transition: border-color 0.2s; font-family: inherit; }
+  .form-input:focus { border-color: rgba(0,229,176,0.4); }
+  .form-input::placeholder { color: rgba(255,255,255,0.18); }
+  textarea.form-input { resize: vertical; }
+  .form-submit { width: 100%; background: #00E5B0; color: #030B1A; border: none; border-radius: 8px; padding: 13px; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 4px; font-family: inherit; }
+  .form-submit:hover { background: #00ccaa; }
+  .success-msg { display: none; background: rgba(0,229,176,0.1); border: 1px solid rgba(0,229,176,0.3); color: #00E5B0; border-radius: 8px; padding: 14px; font-size: 13px; text-align: center; margin-top: 14px; }
+
+  /* FOOTER */
+  .footer { background: #020A17; padding: 40px; text-align: center; border-top: 1px solid rgba(255,255,255,0.05); }
+  .footer-logo { font-size: 20px; font-weight: 700; color: #00E5B0; margin-bottom: 10px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .footer-links { display: flex; gap: 24px; justify-content: center; margin-bottom: 20px; flex-wrap: wrap; }
+  .footer-links a { font-size: 13px; color: rgba(255,255,255,0.35); text-decoration: none; }
+  .footer-links a:hover { color: #00E5B0; }
+  .footer-text { font-size: 12px; color: rgba(255,255,255,0.2); max-width: 600px; margin: 0 auto; line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <a class="nav-logo" href="#"><i class="ti ti-cpu"></i> Re<span>Tax</span></a>
+  <div class="nav-links">
+    <a href="#features">Features</a>
+    <a href="#how">How it works</a>
+    <a href="#team">Team</a>
+    <a href="#reviews">Reviews</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#contact">Contact</a>
+  </div>
+  <button class="nav-cta" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Get Started</button>
+</nav>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-inner">
+    <span>✦ AI-POWERED RETURNS</span><span>✦ 99.8% ACCURACY RATE</span><span>✦ MAX REFUND GUARANTEED</span><span>✦ IRS COMPLIANT</span><span>✦ NO HIDDEN FEES</span><span>✦ 24/7 AI SUPPORT</span><span>✦ FOUNDED BY HUMANS, RUN BY ROBOTS</span>
+    <span>✦ AI-POWERED RETURNS</span><span>✦ 99.8% ACCURACY RATE</span><span>✦ MAX REFUND GUARANTEED</span><span>✦ IRS COMPLIANT</span><span>✦ NO HIDDEN FEES</span><span>✦ 24/7 AI SUPPORT</span><span>✦ FOUNDED BY HUMANS, RUN BY ROBOTS</span>
+  </div>
+</div>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-badge">Next-Gen Tax Intelligence</div>
+    <h1>Your taxes, done by<br><em>actual robots.</em></h1>
+    <p>ReTax harnesses enterprise-grade artificial intelligence to file your taxes faster, smarter, and with a bigger refund than your accountant's accountant's accountant.</p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">File My Taxes Now</button>
+      <button class="btn-outline" onclick="document.getElementById('how').scrollIntoView({behavior:'smooth'})">See How It Works</button>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-num">$2.4B</div><div class="stat-label">Refunds Processed</div></div>
+      <div class="stat"><div class="stat-num">1.2M+</div><div class="stat-label">Happy Filers</div></div>
+      <div class="stat"><div class="stat-num">99.8%</div><div class="stat-label">Accuracy Rate</div></div>
+      <div class="stat"><div class="stat-num">4 min</div><div class="stat-label">Avg. Filing Time</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="section section-dark" id="features">
+  <div class="section-head">
+    <div class="section-label">Why ReTax</div>
+    <div class="section-title">Built different. Filed better.</div>
+    <div class="section-sub">Our AI has read every tax code ever written, twice. It also memorized the IRS employee handbook for fun.</div>
+  </div>
+  <div class="features-grid">
+    <div class="feat-card">
+      <div class="feat-icon"><i class="ti ti-brain"></i></div>
+      <div class="feat-title">Neural deduction engine</div>
+      <div class="feat-desc">Finds deductions humans would never think to look for, like that one time you tripped on your laptop.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon"><i class="ti ti-shield-check"></i></div>
+      <div class="feat-title">Audit-proof guarantee</div>
+      <div class="feat-desc">If the IRS comes knocking, our AI will pick up the phone and talk to them for however long it takes.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon"><i class="ti ti-clock-bolt"></i></div>
+      <div class="feat-title">4-minute filing</div>
+      <div class="feat-desc">What used to take a weekend now takes less time than making a cup of coffee. Bad coffee, anyway.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon"><i class="ti ti-lock"></i></div>
+      <div class="feat-title">Bank-level encryption</div>
+      <div class="feat-desc">Your financial data is protected by 256-bit encryption and a very suspicious AI that trusts no one.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon"><i class="ti ti-currency-dollar"></i></div>
+      <div class="feat-title">Max refund, always</div>
+      <div class="feat-desc">Our AI is legally obsessed with getting you every last dollar. It takes this very personally.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon"><i class="ti ti-file-analytics"></i></div>
+      <div class="feat-title">Real-time IRS sync</div>
+      <div class="feat-desc">We connect directly to IRS systems so your return is filed before you finish reading this sentence.</div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section section-mid" id="how">
+  <div class="section-head">
+    <div class="section-label">Process</div>
+    <div class="section-title">Three steps. Zero headaches.</div>
+    <div class="section-sub">So simple even your uncle who still uses Internet Explorer could do it.</div>
+  </div>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-title">Upload your docs</div>
+      <div class="step-desc">Snap a photo, drag a file, or just describe your financial life. Our AI figures it out.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-title">AI does the math</div>
+      <div class="step-desc">One trillion calculations happen in the background. You watch TV. Perfect partnership.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-title">Review & file</div>
+      <div class="step-desc">We show you a clean summary. You click file. Money appears in your account. Magic.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-title">Get your refund</div>
+      <div class="step-desc">Direct deposit in 7–21 days. Spend it on something nice. You've earned it by doing nothing.</div>
+    </div>
+  </div>
+</section>
+
+<!-- TEAM -->
+<section class="section section-dark" id="team">
+  <div class="section-head">
+    <div class="section-label">Our team</div>
+    <div class="section-title">The humans behind the robots.</div>
+    <div class="section-sub">World-class professionals who have dedicated their lives to making the IRS slightly less painful.</div>
+  </div>
+  <div class="team-grid">
+    <div class="team-card">
+      <div class="avatar av-teal">BM</div>
+      <div class="team-name">Brad Moneybags</div>
+      <div class="team-role">CEO & Chief Refund Officer</div>
+    </div>
+    <div class="team-card">
+      <div class="avatar av-blue">DL</div>
+      <div class="team-name">Dr. Donna Ledger</div>
+      <div class="team-role">Head of AI Accounting</div>
+    </div>
+    <div class="team-card">
+      <div class="avatar av-pink">SC</div>
+      <div class="team-name">Stacy Cashflow</div>
+      <div class="team-role">VP of Human Feelings</div>
+    </div>
+    <div class="team-card">
+      <div class="avatar av-amber">RW</div>
+      <div class="team-name">Randy Writeoff</div>
+      <div class="team-role">Chief Deduction Strategist</div>
+    </div>
+    <div class="team-card">
+      <div class="avatar av-purple">NR</div>
+      <div class="team-name">Nigel Refundsworth</div>
+      <div class="team-role">Director of Getting You Money</div>
+    </div>
+    <div class="team-card">
+      <div class="avatar av-coral">PT</div>
+      <div class="team-name">Penny Taxington</div>
+      <div class="team-role">IRS Whisperer</div>
+    </div>
+  </div>
+</section>
+
+<!-- REVIEWS -->
+<section class="section section-mid" id="reviews">
+  <div class="section-head">
+    <div class="section-label">Testimonials</div>
+    <div class="section-title">Real people. Real refunds.</div>
+    <div class="section-sub">These are completely real customers and not fictional people with funny names at all.</div>
+  </div>
+  <div class="reviews-grid">
+    <div class="review-card">
+      <div class="stars">★★★★★</div>
+      <div class="review-text">"I used to pay my brother-in-law $400 to do my taxes and he still got them wrong. ReTax gave me a $3,200 refund in four minutes. My brother-in-law is no longer invited to Thanksgiving."</div>
+      <div class="reviewer">
+        <div class="rev-av" style="background:rgba(0,229,176,0.1);color:#00E5B0;border:1px solid rgba(0,229,176,0.3)">GH</div>
+        <div><div class="rev-name">Gerald Hutchins</div><div class="rev-loc">Akron, OH</div></div>
+      </div>
+    </div>
+    <div class="review-card">
+      <div class="stars">★★★★★</div>
+      <div class="review-text">"The AI found a deduction for my home office, my dog's 'consulting fees,' and somehow a 2009 receipt from Applebee's. I don't ask questions. I just cash the checks."</div>
+      <div class="reviewer">
+        <div class="rev-av" style="background:rgba(55,138,221,0.1);color:#378ADD;border:1px solid rgba(55,138,221,0.3)">LB</div>
+        <div><div class="rev-name">Linda Butterscotch</div><div class="rev-loc">Tampa, FL</div></div>
+      </div>
+    </div>
+    <div class="review-card">
+      <div class="stars">★★★★★</div>
+      <div class="review-text">"Honestly thought this was a scam. It is not a scam. Or if it is, it's the kind of scam that deposits real money into your bank account, in which case I am fine with it."</div>
+      <div class="reviewer">
+        <div class="rev-av" style="background:rgba(212,83,126,0.1);color:#D4537E;border:1px solid rgba(212,83,126,0.3)">DK</div>
+        <div><div class="rev-name">Dwayne Krupke</div><div class="rev-loc">Portland, OR</div></div>
+      </div>
+    </div>
+    <div class="review-card">
+      <div class="stars">★★★★★</div>
+      <div class="review-text">"I cried. Not because it was emotional. I just stared at the refund amount for so long my eyes dried out. Five stars. ReTax basically paid for my eye drops."</div>
+      <div class="reviewer">
+        <div class="rev-av" style="background:rgba(239,159,39,0.1);color:#EF9F27;border:1px solid rgba(239,159,39,0.3)">RP</div>
+        <div><div class="rev-name">Rita Pocketchange</div><div class="rev-loc">Denver, CO</div></div>
+      </div>
+    </div>
+    <div class="review-card">
+      <div class="stars">★★★★★</div>
+      <div class="review-text">"My accountant charged me $600 and gave me a $200 refund. ReTax charged me $29 and got me $4,700 back. I sent my accountant a fruit basket as a goodbye gift. He did not deserve it."</div>
+      <div class="reviewer">
+        <div class="rev-av" style="background:rgba(127,119,221,0.1);color:#7F77DD;border:1px solid rgba(127,119,221,0.3)">FN</div>
+        <div><div class="rev-name">Frank Nickelsworth</div><div class="rev-loc">Chicago, IL</div></div>
+      </div>
+    </div>
+    <div class="review-card">
+      <div class="stars">★★★★★</div>
+      <div class="review-text">"I uploaded my W-2, answered three questions, and went to make a sandwich. When I came back my taxes were filed. The sandwich wasn't even that good. ReTax was better."</div>
+      <div class="reviewer">
+        <div class="rev-av" style="background:rgba(99,153,34,0.1);color:#639922;border:1px solid rgba(99,153,34,0.3)">MV</div>
+        <div><div class="rev-name">Marge Voucherwoman</div><div class="rev-loc">Nashville, TN</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="section section-dark" id="pricing">
+  <div class="section-head">
+    <div class="section-label">Pricing</div>
+    <div class="section-title">Transparent. Simple. Affordable.</div>
+    <div class="section-sub">No surprise fees. No fine print. Well, there's some fine print at the bottom but it's mostly about Randy.</div>
+  </div>
+  <div class="pricing-grid">
+    <div class="price-card">
+      <div class="price-name">Basic</div>
+      <div class="price-amt">$0</div>
+      <div class="price-period">for simple W-2 filers</div>
+      <div class="price-feat"><i class="ti ti-check"></i>Federal return</div>
+      <div class="price-feat"><i class="ti ti-check"></i>Basic deductions</div>
+      <div class="price-feat"><i class="ti ti-check"></i>Email support</div>
+      <button class="price-btn price-btn-outline" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Start for free</button>
+    </div>
+    <div class="price-card featured">
+      <div class="price-badge">Most popular</div>
+      <div class="price-name">Pro</div>
+      <div class="price-amt">$29</div>
+      <div class="price-period">per tax year</div>
+      <div class="price-feat"><i class="ti ti-check"></i>Federal + state</div>
+      <div class="price-feat"><i class="ti ti-check"></i>AI deduction scan</div>
+      <div class="price-feat"><i class="ti ti-check"></i>Audit protection</div>
+      <div class="price-feat"><i class="ti ti-check"></i>Priority support</div>
+      <button class="price-btn price-btn-solid" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Get Pro</button>
+    </div>
+    <div class="price-card">
+      <div class="price-name">Business</div>
+      <div class="price-amt">$99</div>
+      <div class="price-period">per tax year</div>
+      <div class="price-feat"><i class="ti ti-check"></i>Everything in Pro</div>
+      <div class="price-feat"><i class="ti ti-check"></i>Multi-entity filing</div>
+      <div class="price-feat"><i class="ti ti-check"></i>Dedicated AI advisor</div>
+      <div class="price-feat"><i class="ti ti-check"></i>Human backup (Randy)</div>
+      <button class="price-btn price-btn-outline" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Get Business</button>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="section section-mid" id="contact">
+  <div class="section-head">
+    <div class="section-label">Contact us</div>
+    <div class="section-title">Talk to a human. Or an AI.<br>Honestly, the AI is more helpful.</div>
+  </div>
+  <div class="contact-wrap">
+    <div class="contact-info">
+      <h3>We're here for you.</h3>
+      <p>Whether you have questions about your return, want to upgrade your plan, or just want to tell someone about your financial life, our team is ready. Brad especially loves hearing about other people's money.</p>
+      <div class="contact-detail"><i class="ti ti-mail"></i><span>support@retax.ai</span></div>
+      <div class="contact-detail"><i class="ti ti-phone"></i><span>1-800-RE-TAXAI (1-800-738-2924)</span></div>
+      <div class="contact-detail"><i class="ti ti-map-pin"></i><span>420 Refund Plaza, Suite 1040, Austin, TX 78701</span></div>
+      <div class="contact-detail"><i class="ti ti-clock"></i><span>Mon–Fri, 9am–6pm CT (AI is 24/7)</span></div>
+    </div>
+    <div class="contact-form">
+      <div class="form-group">
+        <label class="form-label">Full name</label>
+        <input class="form-input" type="text" placeholder="Your name" id="cf-name" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email address</label>
+        <input class="form-input" type="email" placeholder="you@example.com" id="cf-email" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Subject</label>
+        <input class="form-input" type="text" placeholder="What's this about?" id="cf-subject" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Message</label>
+        <textarea class="form-input" rows="4" placeholder="Tell us everything..." id="cf-msg"></textarea>
+      </div>
+      <button class="form-submit" onclick="submitForm()">Send message</button>
+      <div class="success-msg" id="success-msg">✓ Message sent! Brad will be in touch shortly. Maybe Randy too.</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-logo"><i class="ti ti-cpu"></i> ReTax</div>
+  <div class="footer-links">
+    <a href="#features">Features</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#team">Team</a>
+    <a href="#reviews">Reviews</a>
+    <a href="#contact">Contact</a>
+  </div>
+  <div class="footer-text">© 2026 ReTax Inc. All rights reserved. ReTax is a satirical/demo website created for entertainment purposes. ReTax is not a real tax filing service and should not be used to actually file your taxes. Please consult a real accountant, ideally one who is not your brother-in-law. Randy is real but unavailable on weekends.</div>
+</footer>
+
+<script>
+function submitForm() {
+  const name = document.getElementById('cf-name').value.trim();
+  const email = document.getElementById('cf-email').value.trim();
+  if (!name || !email) { alert('Please fill in at least your name and email!'); return; }
+  document.getElementById('cf-name').value = '';
+  document.getElementById('cf-email').value = '';
+  document.getElementById('cf-subject').value = '';
+  document.getElementById('cf-msg').value = '';
+  const msg = document.getElementById('success-msg');
+  msg.style.display = 'block';
+  setTimeout(() => { msg.style.display = 'none'; }, 6000);
+}
+</script>
+</body>
+</html>
